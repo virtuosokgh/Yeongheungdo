@@ -87,7 +87,7 @@ function getForecastDateTime() {
     return { base_date, base_time };
 }
 
-// 날씨 데이터 로드
+// 날씨 데이터 로드 (최적화: 초단기실황 먼저 표시)
 async function loadWeather() {
     const loadingEl = document.getElementById('loading');
     const contentEl = document.getElementById('weatherContent');
@@ -104,12 +104,12 @@ async function loadWeather() {
         const { base_date: ultra_date, base_time: ultra_time } = getUltraSrtDateTime();
         const { base_date: forecast_date, base_time: forecast_time } = getForecastDateTime();
         
-        // API 호출을 병렬로 처리하여 속도 향상
+        // API 호출 최적화: 초단기실황 먼저 (더 빠름)
         const ultraUrl = `https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getUltraSrtNcst?serviceKey=${API_KEY}&pageNo=1&numOfRows=10&dataType=JSON&base_date=${ultra_date}&base_time=${ultra_time}&nx=${grid.nx}&ny=${grid.ny}`;
         const forecastUrl = `https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst?serviceKey=${API_KEY}&pageNo=1&numOfRows=100&dataType=JSON&base_date=${forecast_date}&base_time=${forecast_time}&nx=${grid.nx}&ny=${grid.ny}`;
         
-        // 두 API를 병렬로 호출 (타임아웃 설정)
-        const fetchWithTimeout = (url, timeout = 10000) => {
+        // 타임아웃 설정 (5초로 단축)
+        const fetchWithTimeout = (url, timeout = 5000) => {
             return Promise.race([
                 fetch(url),
                 new Promise((_, reject) => 
@@ -118,10 +118,8 @@ async function loadWeather() {
             ]);
         };
         
-        const [ultraResponse, forecastResponse] = await Promise.all([
-            fetchWithTimeout(ultraUrl),
-            fetchWithTimeout(forecastUrl)
-        ]);
+        // 초단기실황 먼저 호출 (더 빠른 응답)
+        const ultraResponse = await fetchWithTimeout(ultraUrl);
         
         if (!ultraResponse.ok) {
             throw new Error('날씨 데이터를 가져오는데 실패했습니다.');
@@ -165,50 +163,57 @@ async function loadWeather() {
             }
         });
         
-        // 단기예보 데이터 파싱 (병렬로 이미 받아온 데이터 사용)
-        if (forecastResponse.ok) {
-            const forecastData = await forecastResponse.json();
-            
-            if (forecastData.response?.header?.resultCode === '00') {
-                const forecastItems = forecastData.response?.body?.items?.item || [];
-                const now = new Date();
-                const currentHour = String(now.getHours()).padStart(2, '0') + '00';
-                const nextHour = String((now.getHours() + 1) % 24).padStart(2, '0') + '00';
-                
-                forecastItems.forEach(item => {
-                    if (item.fcstTime === currentHour || item.fcstTime === nextHour) {
-                        const numValue = parseFloat(item.fcstValue);
-                        
-                        if (isNaN(numValue) || Math.abs(numValue) >= 998) {
-                            return;
-                        }
-                        
-                        if (item.category === 'SKY' && !weatherData.sky) {
-                            weatherData.sky = item.fcstValue;
-                        }
-                        if (item.category === 'PTY' && !weatherData.pty) {
-                            weatherData.pty = item.fcstValue;
-                        }
-                        if (item.category === 'REH' && (!weatherData.humidity || weatherData.humidity < 0)) {
-                            weatherData.humidity = numValue;
-                        }
-                        if (item.category === 'WSD' && (!weatherData.windSpeed || weatherData.windSpeed < 0)) {
-                            weatherData.windSpeed = numValue;
-                        }
-                        if (item.category === 'TMP' && (!weatherData.temp || weatherData.temp < -100)) {
-                            weatherData.temp = numValue;
-                        }
-                    }
-                });
-            }
-        }
-        
-        // 날씨 정보 표시
+        // 초단기실황 데이터로 먼저 화면 표시 (빠른 초기 렌더링)
         displayWeather(weatherData);
-        
-        // 로딩 숨기기, 콘텐츠 표시
         loadingEl.style.display = 'none';
         contentEl.style.display = 'block';
+        
+        // 단기예보는 백그라운드에서 비동기로 로드 (추가 정보 보완)
+        fetchWithTimeout(forecastUrl).then(async (forecastResponse) => {
+            if (forecastResponse.ok) {
+                const forecastData = await forecastResponse.json();
+                
+                if (forecastData.response?.header?.resultCode === '00') {
+                    const forecastItems = forecastData.response?.body?.items?.item || [];
+                    const now = new Date();
+                    const currentHour = String(now.getHours()).padStart(2, '0') + '00';
+                    const nextHour = String((now.getHours() + 1) % 24).padStart(2, '0') + '00';
+                    
+                    forecastItems.forEach(item => {
+                        if (item.fcstTime === currentHour || item.fcstTime === nextHour) {
+                            const numValue = parseFloat(item.fcstValue);
+                            
+                            if (isNaN(numValue) || Math.abs(numValue) >= 998) {
+                                return;
+                            }
+                            
+                            // 초단기실황에 없는 데이터만 보완
+                            if (item.category === 'SKY' && !weatherData.sky) {
+                                weatherData.sky = item.fcstValue;
+                            }
+                            if (item.category === 'PTY' && !weatherData.pty) {
+                                weatherData.pty = item.fcstValue;
+                            }
+                            if (item.category === 'REH' && (!weatherData.humidity || weatherData.humidity < 0)) {
+                                weatherData.humidity = numValue;
+                            }
+                            if (item.category === 'WSD' && (!weatherData.windSpeed || weatherData.windSpeed < 0)) {
+                                weatherData.windSpeed = numValue;
+                            }
+                            if (item.category === 'TMP' && (!weatherData.temp || weatherData.temp < -100)) {
+                                weatherData.temp = numValue;
+                            }
+                        }
+                    });
+                    
+                    // 업데이트된 데이터로 화면 갱신
+                    displayWeather(weatherData);
+                }
+            }
+        }).catch(() => {
+            // 단기예보 실패해도 초단기실황 데이터는 이미 표시됨
+            console.log('단기예보 로드 실패 (초단기실황 데이터 사용)');
+        });
         
         // 마지막 업데이트 시간
         updateLastUpdateTime();

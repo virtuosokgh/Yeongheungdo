@@ -45,16 +45,38 @@
     }
     </script>
     
-    <!-- 폰트 최적화: 비동기 로딩 -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet"></noscript>
-    
-    <!-- DNS Prefetch for API -->
+    <!-- DNS Prefetch for API (로딩 속도 향상) -->
     <link rel="dns-prefetch" href="https://apis.data.go.kr">
+    <link rel="preconnect" href="https://apis.data.go.kr" crossorigin>
     
-    <link rel="stylesheet" href="styles.css">
+    <!-- Critical CSS 인라인 (초기 렌더링 최적화) -->
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Malgun Gothic',sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px;color:#333;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+        .container{width:100%;max-width:600px}
+        header{text-align:center;margin-bottom:30px;color:white}
+        header h1{font-size:2.5rem;font-weight:700;margin-bottom:10px;text-shadow:2px 2px 4px rgba(0,0,0,.2)}
+        .location{font-size:1rem;opacity:.9;font-weight:300}
+        .weather-card{background:rgba(255,255,255,.95);border-radius:20px;padding:40px;box-shadow:0 20px 60px rgba(0,0,0,.3);backdrop-filter:blur(10px);margin-bottom:20px}
+        .main-card{min-height:400px;display:flex;flex-direction:column;justify-content:center}
+        .loading{text-align:center;padding:40px}
+        .spinner{border:4px solid rgba(102,126,234,.2);border-top:4px solid #667eea;border-radius:50%;width:50px;height:50px;animation:spin 1s linear infinite;margin:0 auto 20px}
+        @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+        .loading p{color:#666;font-size:1rem}
+    </style>
+    
+    <!-- 나머지 CSS는 비동기 로딩 (로딩 속도 향상) -->
+    <script>
+        (function() {
+            var link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = 'styles.css';
+            link.media = 'print';
+            link.onload = function() { this.media = 'all'; };
+            document.head.appendChild(link);
+        })();
+    </script>
+    <noscript><link rel="stylesheet" href="styles.css"></noscript>
 </head>
 <body>
     <div class="container">
