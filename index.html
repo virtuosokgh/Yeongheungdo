@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+    <title>영흥도 날씨 - 실시간 날씨 정보</title>
+    <meta name="description" content="영흥도 지역의 실시간 날씨 정보를 제공합니다. 현재 온도, 습도, 풍속, 강수확률 등 상세한 날씨 정보를 확인하세요.">
+    <meta name="keywords" content="영흥도 날씨, 영흥도 날씨 정보, 영흥도 기상, 영흥도 온도, 영흥도 날씨 예보, 옹진군 날씨">
+    <meta name="author" content="영흥도 날씨">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="영흥도 날씨 - 실시간 날씨 정보">
+    <meta property="og:description" content="영흥도 지역의 실시간 날씨 정보를 제공합니다.">
+    <meta property="og:locale" content="ko_KR">
+    
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="영흥도 날씨 - 실시간 날씨 정보">
+    <meta name="twitter:description" content="영흥도 지역의 실시간 날씨 정보를 제공합니다.">
+    
+    <!-- 구조화된 데이터 (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "영흥도 날씨",
+      "description": "영흥도 지역의 실시간 날씨 정보를 제공하는 웹사이트",
+      "url": "https://virtuosokgh.github.io/yeongheungdo/",
+      "inLanguage": "ko-KR",
+      "about": {
+        "@type": "Place",
+        "name": "영흥도",
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": "37.2333",
+          "longitude": "126.4333"
+        }
+      }
+    }
+    </script>
+    
+    <!-- 폰트 최적화: 비동기 로딩 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet"></noscript>
+    
+    <!-- DNS Prefetch for API -->
+    <link rel="dns-prefetch" href="https://apis.data.go.kr">
+    
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌊 영흥도 날씨</h1>
+            <p class="location">북위 37°14', 동경 126°26'</p>
+        </header>
+
+        <main>
+            <div class="weather-card main-card">
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>날씨 정보를 불러오는 중...</p>
+                </div>
+                
+                <div class="weather-content" id="weatherContent" style="display: none;">
+                    <div class="current-weather">
+                        <div class="temperature-section">
+                            <div class="temp-main" id="temperature">--</div>
+                            <div class="temp-unit">°C</div>
+                        </div>
+                        <div class="weather-icon" id="weatherIcon">☀️</div>
+                    </div>
+                    
+                    <div class="weather-description" id="weatherDescription">--</div>
+                    
+                    <div class="weather-details">
+                        <div class="detail-item">
+                            <span class="detail-label">체감온도</span>
+                            <span class="detail-value" id="feelsLike">--°C</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">습도</span>
+                            <span class="detail-value" id="humidity">--%</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">풍속</span>
+                            <span class="detail-value" id="windSpeed">-- m/s</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">기압</span>
+                            <span class="detail-value" id="pressure">-- hPa</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="error-message" id="errorMessage" style="display: none;">
+                    <p>날씨 정보를 불러올 수 없습니다.</p>
+                    <p class="error-detail" id="errorDetail"></p>
+                    <button onclick="loadWeather()" class="retry-btn">다시 시도</button>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>📌 영흥도 정보</h3>
+                <p>영흥도는 인천광역시 옹진군에 위치한 섬으로, 서해의 아름다운 자연환경을 자랑합니다.</p>
+            </div>
+        </main>
+
+        <footer>
+            <p>마지막 업데이트: <span id="lastUpdate">--</span></p>
+            <p>데이터 제공: 기상청 (공공데이터포털)</p>
+        </footer>
+    </div>
+
+    <script src="script.js" defer></script>
+</body>
+</html>
